@@ -47,3 +47,19 @@ python main.py
 
 4. Feature extraction and clustering steps are organized in `feature.py`.
 
+# Suggested GPU environment.
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pytorch=2.5.1
+  - pytorch-cuda=12.1
+  - numpy=1.26.4
+  - scipy=1.14.1
+  - scikit-learn=1.5.2
+  - tqdm=4.67.1
+  - pip:
+      - kmeans-pytorch==0.3
