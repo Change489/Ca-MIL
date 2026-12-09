@@ -1,3 +1,4 @@
+'''Synthetic dataset and dataloader generation'''
 import torch
 from torch.utils.data import DataLoader, TensorDataset
 from config import ROI_NUM, NUM_WINDOWS, TIMEPOINTS, BATCH_SIZE
