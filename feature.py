@@ -1,3 +1,5 @@
+""" Feature extraction and KMeans clustering"""
+
 import torch
 from kmeans_pytorch import kmeans
 from config import NUM_CLUSTERS, DEVICE
@@ -11,11 +13,13 @@ def extract_instance_features(model, data_loader):
     bag_labels: [num_bags]
     loss_ent
     """
+
     model.eval()
     FC_list = []
     instance_level_list = []
     label_list = []
     loss_ent_total = 0
+
 
     with torch.no_grad():
         for data, labels in data_loader:
@@ -25,7 +29,9 @@ def extract_instance_features(model, data_loader):
 
             m_batchsize, m_channel, m_sliding, width, _ = FC.size()
 
+
             instance_mats = FC.view(m_batchsize * m_sliding, width, width)
+
 
             upper = model.upper_triangular(instance_mats)
 
@@ -33,6 +39,7 @@ def extract_instance_features(model, data_loader):
             instance_level_list.append(upper)
             label_list.append(labels)
             loss_ent_total += ent_loss
+
 
     loss_ent_mean = loss_ent_total / len(data_loader)
 
@@ -47,6 +54,7 @@ def run_kmeans(instance_features):
     """
     KMeans clustering and return cluster centers
     """
+    # K-means is a separate, non-differentiable step.
     cluster_ids, cluster_centers = kmeans(
         X=instance_features.clone().detach(),
         num_clusters=NUM_CLUSTERS,
