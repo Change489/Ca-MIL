@@ -1,3 +1,4 @@
+''' Utility functions'''
 import numpy as np
 import time
 import torch
@@ -5,24 +6,20 @@ import random
 import sys
 import os
 import glob
+# GetPearson uses this fixed device, independently of config.DEVICE.
 device = 'cuda:0'
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_curve, roc_auc_score, confusion_matrix
 def time_now():
-
     return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
 
-
 def print_config(config_dict):
-
     print("\n:")
     for k, v in config_dict.items():
         print(f"{k}: {v}")
     print("")
 
 def calculate_metrics_and_plot_roc(pred, labels):
-
     pred_labels = torch.ge(pred, 0.5).float()
-
     pred_labels_np = pred_labels.cpu().numpy()
     true_labels_np = labels.cpu().numpy()
 
@@ -47,14 +44,12 @@ def rearrange_fit_L_New(timeSeries,windows_length=30,windows_gap =30):
         A = timeSeries[:, :, (j * windows_gap):(windows_length + j * windows_gap)]
         A = A.reshape(timeSeries_shape[0], 1,1, timeSeries_shape[1], windows_length)
         data = np.concatenate((data,A),axis=2)
-
     return data
 
 def seed_it(seed):
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
     torch.backends.cudnn.enabled = True
-
     random.seed(seed)
     np.random.seed(seed)
     os.environ['PYTHONHASHSEED'] = str(seed)
@@ -67,23 +62,18 @@ def seed_it(seed):
 def GetPearson(matrix):
     num_samples, num_rows, num_cols = matrix.size()
     output_matrix = torch.zeros(num_samples, num_rows, num_rows)
-
     for i in range(num_samples):
         sample = matrix[i]
         sample = sample.view(num_rows, -1)
-
         output = torch.corrcoef(sample)
         output = torch.where(torch.isnan(output), 0, output)
         output =output.to(device)
-
         mask = torch.eye(n = num_rows).to(device)
         output = mask + (1 - mask) * output
-
         output_matrix[i] = output
     return output_matrix.to(device)
 
 def save_model(model, optimizer, epoch, loss, save_path):
-
     folder = os.path.dirname(save_path)
     if folder != "":
         os.makedirs(folder, exist_ok=True)
@@ -99,7 +89,6 @@ def save_model(model, optimizer, epoch, loss, save_path):
     print("saveto", save_path)
 
 def load_model(model, optimizer, load_path, device="cpu"):
-
     checkpoint = torch.load(load_path, map_location=device)
 
     model.load_state_dict(checkpoint["model_state"])
