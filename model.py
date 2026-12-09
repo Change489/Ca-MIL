@@ -164,7 +164,6 @@ class CaMIL(nn.Module):
         return x_global_FC, loss
     def calculate_classification_error(self, FC, Y,cluster_centers):
         """Return the fraction of wrong bag predictions and predicted labels."""
-
         Y = Y.float()
         _, Y_hat = self.forward(FC,cluster_centers)
         error = 1. - Y_hat.eq(Y).cpu().float().mean().data.item()
@@ -172,7 +171,6 @@ class CaMIL(nn.Module):
         return error, Y_hat
 
     def calculate_objective(self, FC, Y, cluster_centers ):
-
         Y = Y.float()
         Y_prob, _ = self.forward(FC, cluster_centers)
         Y_prob = torch.clamp(Y_prob, min = 1e-5, max = 1. - 1e-5)
