@@ -1,15 +1,15 @@
+"""Train"""
+
 import torch
 import torch.optim as optim
 from config import DEVICE, EPOCHS, LR
 from feature import extract_instance_features, run_kmeans
 
 def train(model, train_loader):
-
     optimizer = optim.Adam(model.parameters(), lr = LR)
 
     for epoch in range(EPOCHS):
         model.train()
-
         FC_feature, instance_feature, bag_labels, loss_ent = \
             extract_instance_features(model, train_loader)
 
@@ -26,6 +26,4 @@ def train(model, train_loader):
 
         print(f"Epoch {epoch + 1}, Loss={loss.item():.4f}")
 
-
     return cluster_centers
-
